@@ -110,7 +110,7 @@ export function calibrateFromVocab({ strToId, idToStr, vocabSize }, modelLabel =
   const speculative = resolveSingleTokens(LEXICON.speculativeTokens, -100);
   const platitudes = resolveSingleTokens(LEXICON.platitudeTokens, -100);
 
-  const artifact = {
+    const artifact = {
     schema: 'ndh-mimeograph-basis-v1',
     modelLabel,
     vocabSize,
@@ -118,6 +118,7 @@ export function calibrateFromVocab({ strToId, idToStr, vocabSize }, modelLabel =
     samizdat: samizdat.weights,
     speculativeTokens: Object.keys(speculative.weights),
     platitudeTokens: Object.keys(platitudes.weights),
+    archivistTargetSequences: archivist.multiTokenFallback,
     bannedSequencesText: [
       ...speculative.multiTokenFallback,
       ...platitudes.multiTokenFallback
