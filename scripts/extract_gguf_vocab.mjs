@@ -18,27 +18,34 @@ class BinaryCursor {
     this.offset = 0;
     this.decoder = new TextDecoder('utf-8');
   }
-  u8() { const v = this.view.getUint8(this.offset); this.offset += 1; return v; }
-  u16() { const v = this.view.getUint16(this.offset, true); this.offset += 2; return v; }
-  u32() { const v = this.view.getUint32(this.offset, true); this.offset += 4; return v; }
-  u64() { const v = Number(this.view.getBigUint64(this.offset, true)); this.offset += 8; return v; }
+  ensure(n) {
+    if (this.offset + n > this.view.byteLength) {
+      throw new Error(`GGUFTruncatedHeaderError: needed ${n} bytes at offset ${this.offset}, length ${this.view.byteLength}`);
+    }
+  }
+  u8() { this.ensure(1); const v = this.view.getUint8(this.offset); this.offset += 1; return v; }
+  u16() { this.ensure(2); const v = this.view.getUint16(this.offset, true); this.offset += 2; return v; }
+  u32() { this.ensure(4); const v = this.view.getUint32(this.offset, true); this.offset += 4; return v; }
+  u64() { this.ensure(8); const v = Number(this.view.getBigUint64(this.offset, true)); this.offset += 8; return v; }
   str() {
     const len = this.u64();
+    this.ensure(len);
     const slice = this.bytes.subarray(this.offset, this.offset + len);
     this.offset += len;
     return this.decoder.decode(slice);
   }
   skipScalar(type) {
     switch (type) {
-      case GGUF_TYPE.UINT8: case GGUF_TYPE.INT8: case GGUF_TYPE.BOOL: this.offset += 1; break;
-      case GGUF_TYPE.UINT16: case GGUF_TYPE.INT16: this.offset += 2; break;
-      case GGUF_TYPE.UINT32: case GGUF_TYPE.INT32: case GGUF_TYPE.FLOAT32: this.offset += 4; break;
-      case GGUF_TYPE.UINT64: case GGUF_TYPE.INT64: case GGUF_TYPE.FLOAT64: this.offset += 8; break;
-      case GGUF_TYPE.STRING: this.offset += this.u64(); break;
+      case GGUF_TYPE.UINT8: case GGUF_TYPE.INT8: case GGUF_TYPE.BOOL: this.ensure(1); this.offset += 1; break;
+      case GGUF_TYPE.UINT16: case GGUF_TYPE.INT16: this.ensure(2); this.offset += 2; break;
+      case GGUF_TYPE.UINT32: case GGUF_TYPE.INT32: case GGUF_TYPE.FLOAT32: this.ensure(4); this.offset += 4; break;
+      case GGUF_TYPE.UINT64: case GGUF_TYPE.INT64: case GGUF_TYPE.FLOAT64: this.ensure(8); this.offset += 8; break;
+      case GGUF_TYPE.STRING: this.ensure(this.u64()); this.offset += 0; break;
       default: throw new Error(`Unsupported GGUF scalar type: ${type}`);
     }
   }
 }
+
 
 /**
  * Extracts { strToId, idToStr, vocabSize } directly from a GGUF v2/v3 Buffer or file path.
