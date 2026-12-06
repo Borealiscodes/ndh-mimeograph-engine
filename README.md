@@ -1,3 +1,5 @@
+# ⚠️ Under Construction not tested yet internally or externally
+
 # ndh-mimeograph-engine
 
 > **Air-gapped witness literature preservation, satirical samizdat generation, and procedural counter-bureaucracy for constrained edge hardware.**
