@@ -27,7 +27,11 @@ test('Logit steerer enforces low temperature and negative masks in ARCHIVIST mod
   assert.equal(payload.logit_bias['4201'], -100);
 });
 
-test('Blocks any external cloud URL to enforce 0 B egress', () => {
+test('Blocks any external cloud URL or network-address loopback to enforce 0 B egress', () => {
   assert.throws(() => assertLocalLoopbackUrl('https://openai.com'));
-  assert.equal(assertLocalLoopbackUrl('http://127.0.0'), 'http://127.0.0');
+  assert.throws(() => assertLocalLoopbackUrl('http://127.0.0'));
+  assert.equal(
+    assertLocalLoopbackUrl('http://127.0.0'),
+    'http://127.0.0'
+  );
 });
