@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NDH-MIMEOGRAPH // SECTOR 4 CHECKPOINT TERMINAL</title>
+  <style>
+    :root {
+      --bg: #141613;
+      --panel: #1d201b;
+      --paper: #d8d1be;
+      --ink: #1b1916;
+      --phosphor: #78b86a;
+      --amber: #d49b38;
+      --crimson: #a8322d;
+      --border: #3c4237;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--phosphor);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    header {
+      border: 2px solid var(--border);
+      background: var(--panel);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .badge {
+      border: 1px solid var(--phosphor);
+      padding: 2px 8px;
+      font-size: 12px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .box {
+      border: 2px solid var(--border);
+      background: var(--panel);
+      padding: 14px;
+    }
+    .dossier {
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid #595244;
+      padding: 14px;
+    }
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 1px dashed currentColor;
+      padding-bottom: 4px;
+    }
+    label { display: block; margin-top: 8px; font-weight: bold; }
+    input, select, button {
+      width: 100%;
+      margin-top: 4px;
+      padding: 7px 8px;
+      font-family: inherit;
+      font-size: 13px;
+      border: 1px solid #444;
+      background: #efeadd;
+      color: #111;
+    }
+    button {
+      margin-top: 12px;
+      background: #2b3027;
+      color: var(--phosphor);
+      border: 1px solid var(--phosphor);
+      cursor: pointer;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    button:hover { background: #373e32; }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 110px;
+      margin-top: 10px;
+      border: 1px solid #595244;
+      image-rendering: pixelated;
+    }
+    pre {
+      background: #0e100d;
+      border: 1px solid var(--border);
+      padding: 10px;
+      overflow-x: auto;
+      font-size: 12px;
+      color: var(--amber);
+      margin: 8px 0 0 0;
+    }
+    .braille-meter {
+      font-size: 20px;
+      letter-spacing: 3px;
+      color: var(--amber);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <strong>MINISTRY OF TRANSIT &amp; ARCHIVES // MIMEOGRAPH DESK v0.1</strong><br />
+      <small>SUBSTRATE: Q16.16 ZERO-FLOAT | EGRESS: 0 B LOOPBACK LOCKED</small>
+    </div>
+    <div class="badge" id="headHashBadge">CHAIN: 00000000...0000</div>
+  </header>
+
+  <main class="grid">
+    <!-- Left Column: Paper Dossier Input & Bayer-Dithered Stamp -->
+    <section class="dossier" aria-label="Witness Dossier Entry">
+      <h2>Form 19-B: Witness &amp; Transit Record</h2>
+      <form id="recordForm">
+        <label for="claimId">Field Identifier (e.g., exit_permit, detention_date)</label>
+        <input id="claimId" value="exit_permit" required />
+
+        <label for="claimValue">Recorded Value (leave blank for UNESTABLISHED)</label>
+        <input id="claimValue" placeholder="Leave blank to preserve UNESTABLISHED" />
+
+        <label for="sourceRef">Source Provenance</label>
+        <input id="sourceRef" value="witness_testimony_01" required />
+
+        <label for="mode">Logit Steering Register</label>
+        <select id="mode">
+          <option value="ARCHIVIST">ARCHIVIST (Grave Literal / T=0.15 / Speculation Masked)</option>
+          <option value="SAMIZDAT">SAMIZDAT (Deadpan Bureaucratic Irony / T=0.72)</option>
+        </select>
+
+        <button type="submit">Commit to Ledger &amp; Stamp Dossier</button>
+      </form>
+
+      <canvas id="stampCanvas" width="320" height="110" aria-label="CLUT8 Bayer-Dithered Official Stamp"></canvas>
+    </section>
+
+    <!-- Right Column: Teleprinter Telemetry, Braille Bar & Steering Payload -->
+    <section class="box" aria-label="Telemetry and Steering Output">
+      <h2>Teleprinter &amp; Non-Visual Bridge (Module 08)</h2>
+      <div>
+        H<sup>1</sup> Sheaf Tension (Braille):
+        <span class="braille-meter" id="brailleBar" aria-hidden="true">⠀⠀⠀⠀⠀</span>
+      </div>
+      <div id="ariaTeleprinter" role="status" aria-live="polite" style="margin-top:6px;">
+        STATUS: Awaiting initial dossier entry.
+      </div>
+
+      <h2 style="margin-top:14px;">Compiled Logit Steering Payload (Ledger 2)</h2>
+      <pre id="steeringOut">{ "mode": "ARCHIVIST", "temperature": 0.15, "logit_bias": {} }</pre>
+
+      <h2 style="margin-top:14px;">Append-Only DAG Receipt</h2>
+      <pre id="receiptOut">No events committed.</pre>
+    </section>
+  </main>
+
+  <script>
+    // Module 10: 4x4 Ordered Bayer Threshold Matrix for CLUT8 Dithering
+    const BAYER_4X4 = [
+      [ 0,  8,  2, 10],
+,
+      [ 3, 11,  1,  9],
+      [15,  7, 13,  5]
+    ];
+
+    // Module 08: 5-cell Unicode Braille tension meter (U+2800 - U+28FF)
+    function renderBrailleBar(gapCount) {
+      const cells = ['⠀', '⡀', '⡄', '⡆', '⡇', '⣇', '⣧', '⣷', '⣿'];
+      const level = Math.min(8, gapCount * 2);
+      return Array.from({ length: 5 }, (_, i) => (i <= gapCount ? cells[level] : '⠀')).join('');
+    }
+
+    // Module 07: Sensory-regulated WebAudio stamp thud (<= 850 Hz low-pass ceiling)
+    function playRegulatedStampThud(isDetained) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isDetained ? 110 : 155, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(48, ctx.currentTime + 0.14);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(850, ctx.currentTime); // Hard 850 Hz ceiling
+
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.16);
+    }
+
+    // Renders a CLUT8 Bayer-dithered stamp impression on canvas
+    function drawBayerStamp(statusText, isDetained) {
+      const canvas = document.getElementById('stampCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Offscreen raster pass for stamp text & border
+      ctx.fillStyle = '#d8d1be';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-0.045);
+      ctx.strokeStyle = isDetained ? '#7a1c18' : '#1f4d2b';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(-135, -34, 270, 68);
+      ctx.font = 'bold 20px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = isDetained ? '#7a1c18' : '#1f4d2b';
+      ctx.fillText(statusText, 0, 0);
+      ctx.restore();
+
+      // Apply integer 4x4 Bayer dithering over luminance buffer
+      const img = ctx.getImageData(0, 0, w, h);
+      const data = img.data;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const idx = (y * w + x) * 4;
+          const lum = (data[idx] * 77 + data[idx + 1] * 150 + data[idx + 2] * 29) >> 8;
+          const threshold = (BAYER_4X4[y & 3][x & 3] * 16) + 8;
+          if (lum < threshold) {
+            data[idx] = isDetained ? 135 : 30;
+            data[idx + 1] = isDetained ? 35 : 68;
+            data[idx + 2] = isDetained ? 30 : 38;
+          } else {
+            data[idx] = 216;
+            data[idx + 1] = 209;
+            data[idx + 2] = 190;
+          }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    drawBayerStamp('UNSTAMPED DOSSIER', false);
+
+    document.getElementById('recordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        op: 'BIND',
+        claimId: document.getElementById('claimId').value.trim(),
+        value: document.getElementById('claimValue').value.trim() || null,
+        sourceRef: document.getElementById('sourceRef').value.trim(),
+        mode: document.getElementById('mode').value
+      };
+
+      const res = await fetch('/api/record', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      const isDetained = data.verdict.status !== 'CLEARED';
+      drawBayerStamp(data.verdict.status, isDetained);
+      playRegulatedStampThud(isDetained);
+
+      document.getElementById('headHashBadge').textContent =
+        `CHAIN: ${data.headHash.slice(0, 8)}...${data.headHash.slice(-6)}`;
+      document.getElementById('brailleBar').textContent = renderBrailleBar(data.entry.h1GapCount);
+      document.getElementById('ariaTeleprinter').textContent =
+        `VERDICT: ${data.verdict.status} | H1 GAPS: ${data.entry.h1GapCount} | VALUE: ${data.entry.value}`;
+      document.getElementById('steeringOut').textContent = JSON.stringify(data.steering, null, 2);
+      document.getElementById('receiptOut').textContent = JSON.stringify(data.entry, null, 2);
+    });
+  </script>
+</body>
+</html>
