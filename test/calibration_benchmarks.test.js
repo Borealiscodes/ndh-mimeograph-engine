@@ -58,7 +58,10 @@ test('BM-CAL-01: Prefix isolation prevents censoring short benign subwords', () 
 
   assert.ok(!maskedIds.includes('101'), 'Must not mask "UN" prefix fragment');
   assert.ok(!maskedIds.includes('601'), 'Must not mask "un" prefix fragment');
-  assert.ok(basis.bannedSequencesText.includes('UNESTABLISHED'), 'Multi-token word routed to sequence guard');
+  assert.ok(
+    basis.archivistTargetSequences.includes('UNESTABLISHED'),
+    'Multi-token positive anchor routed to archivistTargetSequences'
+  );
 });
 
 test('BM-CAL-02: Positive steering channels satisfy Aitchison zero-sum clr balance', () => {
@@ -95,4 +98,10 @@ test('BM-SOV-02: Direct GGUF v3 binary header extraction matches expected token 
   assert.ok('2' in basis.samizdat, 'Token ID 2 (" circular") mapped to samizdat channel');
   assert.ok(basis.speculativeTokens.includes('3'), 'Token ID 3 (" perhaps") masked');
   assert.ok(!basis.speculativeTokens.includes('4'), 'Token ID 4 ("un") preserved');
+
+  // Verify truncated GGUF headers throw structured GGUFTruncatedHeaderError
+  assert.throws(
+    () => loadGgufVocab(ggufBuf.subarray(0, 20)),
+    /GGUFTruncatedHeaderError/
+  );
 });
