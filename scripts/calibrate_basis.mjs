@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { loadGgufVocab } from './extract_gguf_vocab.mjs';
 
 const LEXICON = {
   archivist: [
@@ -30,7 +31,7 @@ function normalizeBpeToken(rawToken) {
 }
 
 /**
- * Builds reverse vocabulary lookup from a local HuggingFace tokenizer.json.
+ * Builds reverse vocabulary lookup from a local ungated tokenizer.json file.
  */
 export function loadTokenizerVocab(tokenizerJsonPath) {
   const raw = JSON.parse(fs.readFileSync(tokenizerJsonPath, 'utf8'));
@@ -135,15 +136,22 @@ export function calibrateFromVocab({ strToId, idToStr, vocabSize }, modelLabel =
   return { ...artifact, sha256 };
 }
 
-// CLI execution: node scripts/calibrate_basis.mjs ./path/to/tokenizer.json ./models/basis.json
+// CLI execution: node scripts/calibrate_basis.mjs <model.gguf | tokenizer.json> [out.json]
 if (process.argv[1] && process.argv[1].endsWith('calibrate_basis.mjs')) {
   const [, , inputPath, outputPath = 'calibrated_basis.json'] = process.argv;
   if (!inputPath) {
-    console.error('Usage: node scripts/calibrate_basis.mjs <path/to/tokenizer.json> [out.json]');
+    console.error('Usage: node scripts/calibrate_basis.mjs <model.gguf | tokenizer.json> [out.json]');
     process.exit(1);
   }
-  const vocab = loadTokenizerVocab(path.resolve(inputPath));
-  const basis = calibrateFromVocab(vocab, path.basename(path.dirname(path.resolve(inputPath))));
+
+  const resolved = path.resolve(inputPath);
+  const isGguf = resolved.toLowerCase().endsWith('.gguf');
+  const vocab = isGguf ? loadGgufVocab(resolved) : loadTokenizerVocab(resolved);
+  const label = isGguf
+    ? path.basename(resolved, path.extname(resolved))
+    : path.basename(path.dirname(resolved));
+
+  const basis = calibrateFromVocab(vocab, label);
   fs.writeFileSync(path.resolve(outputPath), JSON.stringify(basis, null, 2));
   console.log(`Calibrated ${basis.vocabSize} vocab entries -> ${outputPath} (SHA-256: ${basis.sha256})`);
 }
