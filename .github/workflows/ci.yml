@@ -1,0 +1,30 @@
+name: NDH-Mimeograph Sovereign CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-invariants:
+    name: Zero-Float, Calibration & Edge Sovereignty Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: BM-SOV-01 | Account-Free Cold-Env Deterministic Tests
+        run: env -i PATH="$PATH" HOME="$HOME" node --test
+
+      - name: BM-SOV-03 & 04 | Zero-Dependency, Footprint (< 1 MB) & UI Audit
+        run: node scripts/ci_audit.mjs
