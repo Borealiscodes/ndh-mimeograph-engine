@@ -40,18 +40,13 @@ class BinaryCursor {
       case GGUF_TYPE.UINT16: case GGUF_TYPE.INT16: this.ensure(2); this.offset += 2; break;
       case GGUF_TYPE.UINT32: case GGUF_TYPE.INT32: case GGUF_TYPE.FLOAT32: this.ensure(4); this.offset += 4; break;
       case GGUF_TYPE.UINT64: case GGUF_TYPE.INT64: case GGUF_TYPE.FLOAT64: this.ensure(8); this.offset += 8; break;
-      case GGUF_TYPE.STRING: this.ensure(this.u64()); this.offset += 0; break;
+      case GGUF_TYPE.STRING: { const len = this.u64(); this.ensure(len); this.offset += len; break; }
       default: throw new Error(`Unsupported GGUF scalar type: ${type}`);
     }
   }
 }
 
-
-/**
- * Extracts { strToId, idToStr, vocabSize } directly from a GGUF v2/v3 Buffer or file path.
- */
 export function loadGgufVocab(input) {
-  // Read only the first 32 MB for header metadata so multi-GB model weights stay untouched
   let buf;
   if (Buffer.isBuffer(input) || input instanceof Uint8Array) {
     buf = input;
