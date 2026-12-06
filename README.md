@@ -16,16 +16,23 @@
 
 ---
 
-## Why This Matters: Epistemic Clarity in the Lineage of *The White Rose*
+## Why This Matters: Conscience, Lived Uniqueness, and the Echoes of Structural Cruelty
 
-In 1942–1943, the students and faculty of **The White Rose** (*Die Weiße Rose*) operated a hand-cranked Gestetner duplicating machine in a Munich cellar because centralized printing presses, state ministries, and official newspapers were structurally captured by bad-faith power. Their leaflets combined two distinct registers: **unvarnished, literal witness testimony** of atrocities that official records erased, and **incisive literary irony** exposing the moral and logical bankruptcy of bureaucratic decrees.
+> *"The real damage is done by those millions who want to 'get by.' The honest men who just want to be left in peace. Those who don't want their little lives disturbed by anything bigger than themselves. Those with no sides and no causes."*  
+> — **Sophie Scholl** (*Die Weiße Rose*, Munich, 1942–1943)
 
-Modern transnational repression—operating through Interpol Red Notice abuse, silent passport revocations, indefinite "administrative security holds," and commercial spyware—relies on the exact same mechanism: **bureaucratic and digital attrition**. Against that machinery, relying on cloud-hosted frontier AI introduces API censorship, surveillance logs, and corporate account revocation. Worse, standard LLMs are trained to smooth over gaps and sound plausibly confident—which destroys the evidentiary value of fragmented survivor testimony.
+Every atrocity is historically distinct, and every survivor’s lived experience is singular—never interchangeable, never reducible to a template. Yet across eras and borders, **the structural mechanisms that insulate human cruelty from accountability persistently echo**: official registries that erase names, polite administrative language that makes persecution look routine, and systems that reward quiet compliance over moral clarity.
 
-`ndh-mimeograph-engine` treats a small, ungated open-weight model (`0.5B`–`8B`) on an offline pocket device not as an oracle, but as a **modern cellar duplicating machine**:
-1. **Refusal to Fabricate (`UNESTABLISHED`):** What is unknown, missing, or contradicted across jurisdictions ($H^1 \neq 0$) is preserved verbatim rather than filled in by statistical guessing.
-2. **Separation of Witness and Satire:** Logit steering separates the grave, non-speculative **Archivist** register from the deadpan **Samizdat** register without needing corporate cloud guardrails or bloated prompts.
-3. **Why Exploratory Prototypes Matter:** Even at an early, unbattle-tested stage, building falsifiable, zero-dependency, offline-verifiable prototypes proves that cryptographic custody, accessibility-first interfaces, and local model steering do not require venture-scale infrastructure or surveillance capitalism.
+In the winter of 1942–1943, **Sophie Scholl**, her brother Hans, and their friends in **The White Rose** (*Die Weiße Rose*) hand-cranked a Gestetner duplicating machine in a Munich cellar because every official press, university lectern, and state ledger had surrendered to convenient complicity. Sophie’s deepest conviction was that **conscience cannot be delegated to an institution, a uniform, or a crowd**—and that when official paperwork is engineered to normalize cruelty, plain truth-telling becomes an act of survival. Their leaflets paired two human necessities: **unvarnished, literal witness testimony** naming crimes that state bureaucracy erased, and **incisive, deadpan irony** exposing the moral hollowness of official decrees.
+
+Modern transnational repression—operating through Interpol Red Notice abuse, silent passport revocations, indefinite "administrative security holds," and commercial spyware—is not the same historical catastrophe, yet it relies on that familiar structural rhythm: wearing individuals down until their lived reality vanishes behind facially routine forms. Against that machinery, relying on cloud-hosted frontier AI reproduces the exact trap Sophie warned against—delegating human witness to centralized gatekeepers that log queries, enforce shifting corporate refusals, and flatten singular, fragmented pain into confident, generic summaries. When trauma is non-linear or records conflict across borders, an AI that guesses missing details to sound helpful erases the human truth of the person who lived it.
+
+`ndh-mimeograph-engine` treats a small, ungated open-weight model (`0.5B`–`8B`) on an offline pocket device not as an oracle or an authority, but as a **modern cellar duplicating machine** accountable to human conscience:
+1. **Refusal to Fabricate (`UNESTABLISHED`):** Just as conscience refuses to sign off on a comfortable lie, the ledger preserves what is missing, redacted, or contradicted across jurisdictions ($H^1 \neq 0$) verbatim—protecting the singularity of a witness's account rather than filling silence with statistical invention.
+2. **Separation of Witness and Satire:** Logit steering keeps the grave, literal **Archivist** register distinct from the deadpan **Samizdat** register so human testimony remains inviolate while bureaucratic absurdity can still be exposed without tripping corporate platitude filters.
+3. **Why Exploratory Prototypes Matter:** Sophie Scholl did not wait for a safe, institutional apparatus before printing; she used what could fit in a suitcase and run without permission. Building zero-dependency, offline-verifiable prototypes on modest consumer hardware proves that tools for memory, accessibility, and moral witness do not require venture-scale infrastructure or corporate permission to exist.
+
+---
 
 ---
 
