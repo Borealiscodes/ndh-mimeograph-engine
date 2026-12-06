@@ -1,0 +1,13 @@
+{
+  "name": "ndh-mimeograph-engine",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Air-gapped witness preservation, logit-steered samizdat, and counter-bureaucracy engine",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
