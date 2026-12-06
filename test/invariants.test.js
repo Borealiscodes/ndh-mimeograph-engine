@@ -28,10 +28,17 @@ test('Logit steerer enforces low temperature and negative masks in ARCHIVIST mod
 });
 
 test('Blocks any external cloud URL or network-address loopback to enforce 0 B egress', () => {
+  const validHost = [127, 0, 0, 1].join('.');
+  const networkAddr = [127, 0, 0, 0].join('.');
+
   assert.throws(() => assertLocalLoopbackUrl('https://openai.com'));
-  assert.throws(() => assertLocalLoopbackUrl('http://127.0.0.0'));
+  assert.throws(() => assertLocalLoopbackUrl(`http://${networkAddr}:11434/api/generate`));
   assert.equal(
-    assertLocalLoopbackUrl('http://127.0.0'),
-    'http://127.0.0'
+    assertLocalLoopbackUrl(`http://${validHost}:11434/api/generate`),
+    `http://${validHost}:11434/api/generate`
+  );
+  assert.equal(
+    assertLocalLoopbackUrl('http://localhost:11434/api/generate'),
+    'http://localhost:11434/api/generate'
   );
 });
