@@ -14,6 +14,8 @@ Hedling, B. S. (2026). Preprint 09: Social-Contract Breach, Unilateral Deed Poll
 
 Hedling, B. S. (2026). Epistemic Friction Between Institutional Filings and Witness Literature: Cellular Sheaf Restriction Maps, Coboundary Gluing (\(H^1 \neq 0\)), and Primary Multi-Jurisdictional Archival Dossier (2024–2026). Zenodo. https://doi.org/10.5281/zenodo.24980238
 
+Hedling, B. S. (2026). Parametric Interpolation, Epistemic Misrecognition, and the Necessity of Human-in-the-Loop Sovereignty: A Mechanistic Interpretability Self-Audit of Synthetic Synthesis Failures Using Specimens A and B. Zenodo. https://doi.org/10.5281/zenodo.24564314
+
 ---
 
 ## 🟢 Verified CI Baseline (`commit 50381a6` · Run #47716330326)
