@@ -1,6 +1,6 @@
 # Epistemic Friction Between Institutional Filings and Witness Literature: Cellular Sheaf Restriction Maps and Coboundary Gluing for Fragmented Testimony
 
-**Author:** Borealis S. Hedling (Legal Name: Jeremy M. Lawson) & AI Co-Analysis  
+**Author:** Borealis S. Hedling  & AI Co-Analysis  
 **Date:** December 8, 2026  
 **Repository Reference:** `ndh-mimeograph-engine` (Commit `50381a6`)  
 **License:** CC-BY-4.0  
