@@ -6,6 +6,14 @@
 
 `ndh-mimeograph-engine` unifies deterministic fixed-point state tracking (`Q16.16`), non-interpolating event custody, procedural checkpoint simulations, and pre-softmax logit steering into a zero-dependency local toolkit runnable on ARM64 tablets (Termux), laptops, and offline workstations.
 
+# canonical anchors 
+
+Hedling, B. S. (2026). The Duplicating Machine in the Cellar and the Pocket Tablet: Witness Literature, the White Rose Lineage, and Interactive Counter-Bureaucracy (ndh-mimeograph-engine). Zenodo. https://doi.org/10.5281/zenodo.24559549
+
+Hedling, B. S. (2026). Preprint 09: Social-Contract Breach, Unilateral Deed Poll as Legal Instrument and Witness Literature, and Epistemic Authority Bias — From Filártiga (Hostis Humani Generis) to Statutory Hostage Protection (With Primary Deed Poll Instruments). Zenodo. https://doi.org/10.5281/zenodo.24717737
+
+Hedling, B. S. (2026). Epistemic Friction Between Institutional Filings and Witness Literature: Cellular Sheaf Restriction Maps, Coboundary Gluing (\(H^1 \neq 0\)), and Primary Multi-Jurisdictional Archival Dossier (2024–2026). Zenodo. https://doi.org/10.5281/zenodo.24980238
+
 ---
 
 ## 🟢 Verified CI Baseline (`commit 50381a6` · Run #47716330326)
