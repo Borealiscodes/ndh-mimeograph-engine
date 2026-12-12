@@ -1,8 +1,42 @@
+// src/logit_steerer.js
+import { SubwordPrefixTrieMasker } from './prefix_trie_mask.js';
+
+/**
+ * Instantiates a stateful BPE subword prefix-trie masker from calibrated basis metadata.
+ * Expects `basis.vocab` (extracted via extract_gguf_vocab.mjs) and optional phrase lists.
+ */
+export function createModeTrieMasker({ mode = 'ARCHIVIST', basis = {}, extraBannedPhrases = [] } = {}) {
+  const vocab = basis.vocab ?? [];
+  if (!Array.isArray(vocab) || vocab.length === 0) {
+    return null;
+  }
+
+  const isSamizdat = mode === 'SAMIZDAT';
+  const phrasePool = isSamizdat
+    ? [...(basis.platitudePhrases ?? []), ...extraBannedPhrases]
+    : [...(basis.platitudePhrases ?? []), ...(basis.speculativePhrases ?? []), ...extraBannedPhrases];
+
+  if (phrasePool.length === 0) {
+    return null;
+  }
+
+  return new SubwordPrefixTrieMasker(vocab, phrasePool, {
+    caseInsensitive: true,
+    banBias: -100
+  });
+}
+
 /**
  * Builds deterministic pre-softmax logit_bias & sampling parameters
  * for local llama.cpp / Ollama endpoints without bloated system prompts.
+ * Optionally merges stateful multi-token subword masks from `trieMasker`.
  */
-export function compileSteeringPayload({ mode = 'ARCHIVIST', sheafTensionQ16 = 0, basis = {} }) {
+export function compileSteeringPayload({
+  mode = 'ARCHIVIST',
+  sheafTensionQ16 = 0,
+  basis = {},
+  trieMasker = null
+} = {}) {
   const isSamizdat = mode === 'SAMIZDAT';
   const highContradiction = sheafTensionQ16 > 0;
 
@@ -20,13 +54,21 @@ export function compileSteeringPayload({ mode = 'ARCHIVIST', sheafTensionQ16 = 0
     logitBias[tokenId] = Number(((weight - meanShift) * gain).toFixed(4));
   }
 
-  // Hard suppress speculative filler tokens in Archivist mode
+  // Hard suppress single-token speculative filler tokens
   const forbiddenTokens = isSamizdat
     ? (basis.platitudeTokens ?? [])
     : [...(basis.platitudeTokens ?? []), ...(basis.speculativeTokens ?? [])];
 
   for (const tokId of forbiddenTokens) {
     logitBias[tokId] = -100;
+  }
+
+  // Merge active multi-token prefix-trie masks (takes precedence over positive clr weights)
+  if (trieMasker && typeof trieMasker.computeLogitBias === 'function') {
+    const dynamicMasks = trieMasker.computeLogitBias();
+    for (const [tokId, biasVal] of Object.entries(dynamicMasks)) {
+      logitBias[tokId] = biasVal;
+    }
   }
 
   return {
