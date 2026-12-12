@@ -4,6 +4,7 @@ import { WitnessLedger } from '../src/substrate_q16.js';
 import { compileSteeringPayload } from '../src/logit_steerer.js';
 import { assertLocalLoopbackUrl } from '../src/server.js';
 import { SubwordPrefixTrieMasker } from "../src/prefix_trie_mask.js";
+import { queryLocalSteeredModel } from '../src/llm_bridge.js';
 
 test('Preserves UNESTABLISHED fields and H^1 contradictions without overwriting', () => {
   const ledger = new WitnessLedger();
@@ -101,4 +102,77 @@ test("BM-TRIE-01: Stateful multi-token BPE prefix-trie masking & failure-link re
   // 4. Verify terminal detection if an unmasked force-feed occurs
   const hitTerminal = masker.advance(6);
   assert.equal(hitTerminal, true, "Advancing into terminal node must return true");
+});
+
+test('BM-TRIE-02: End-to-end stepped decoding dynamically injects -100 bias mid-generation', async () => {
+  const mockVocab = ['<pad>', 'UNEST', 'ABLISHED', 'IMATE'];
+  const recordedBiases = [];
+  let stepCount = 0;
+
+  // Mock llama.cpp /completion endpoint emitting token 1 ("UNEST") then token 3 ("IMATE")
+  const mockFetch = async (_url, opts) => {
+    const body = JSON.parse(opts.body);
+    recordedBiases.push(Object.fromEntries(body.logit_bias));
+
+    stepCount += 1;
+    if (stepCount === 1) {
+      return {
+        ok: true,
+        json: async () => ({ content: 'UNEST', tokens:, stop: false })
+      };
+    }
+    return {
+      ok: true,
+      json: async () => ({ content: 'IMATE', tokens:, stop: true })
+    };
+  };
+
+  const result = await queryLocalSteeredModel({
+    endpoint: 'http://127.0.0',
+    prompt: 'Summarize missing field.',
+    mode: 'ARCHIVIST',
+    streamStepMasking: true,
+    basis: {
+      vocab: mockVocab,
+      bannedSequencesText: ['UNESTABLISHED']
+    },
+    fetchImpl: mockFetch
+  });
+
+  // Step 1: Neither "UNEST" (1) nor "ABLISHED" (2) is masked at root
+  assert.equal(recordedBiases[0][1], undefined);
+  assert.equal(recordedBiases[0][2], undefined);
+
+  // Step 2: After "UNEST" (1) is emitted, "ABLISHED" (2) MUST be dynamically masked to -100
+  assert.equal(recordedBiases[1][2], -100);
+  assert.equal(recordedBiases[1][3], undefined);
+
+  assert.equal(result.text, 'UNESTIMATE');
+  assert.equal(result.trieMaskingActive, true);
+  assert.equal(result.tokensGenerated, 2);
+  assert.equal(result.sequenceViolations.length, 0);
+});
+
+test('BM-LLM-01: Blocks external egress before fetch dispatch and keeps WitnessLedger read-only', async () => {
+  const ledger = new WitnessLedger();
+  ledger.record({ claimId: 'entry_port', value: 'Dublin', sourceRef: 'witness_A' });
+  const hashBefore = ledger.headHash;
+
+  let fetchCalled = false;
+  const guardFetch = async () => {
+    fetchCalled = true;
+    throw new Error('fetch should never execute for external URLs');
+  };
+
+  await assert.rejects(() =>
+    queryLocalSteeredModel({
+      endpoint: 'https://openai.com',
+      prompt: 'Test egress block',
+      sheafTensionQ16: ledger.totalSheafTensionQ16(),
+      fetchImpl: guardFetch
+    })
+  );
+
+  assert.equal(fetchCalled, false, 'Non-loopback host must throw before network dispatch');
+  assert.equal(ledger.headHash, hashBefore, 'WitnessLedger.headHash must remain bit-identical');
 });
