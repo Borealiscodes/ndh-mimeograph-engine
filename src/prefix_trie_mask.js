@@ -1,23 +1,8 @@
-// src/prefix_trie_mask.js
-// Zero-dependency BPE Subword Prefix-Trie Masker (ES2022, FP_OPS = 0)
-// Unifies ndh-kin-bridge Trajectory #3 & ndh-mimeograph-engine Limit #2
-
 export class SubwordPrefixTrieMasker {
-  /**
-   * @param {string[]} vocab - Array of token strings indexed by token ID (from extract_gguf_vocab.mjs)
-   * @param {string[]} bannedPhrases - Forbidden multi-token strings (e.g., ["UNESTABLISHED", "I feel"])
-   * @param {object} [options]
-   * @param {boolean} [options.caseInsensitive=true]
-   * @param {number} [options.banBias=-100] - Pre-softmax logit bias (-100 acts as -Infinity in llama.cpp/Ollama)
-   */
   constructor(vocab, bannedPhrases, options = {}) {
     this.caseInsensitive = options.caseInsensitive ?? true;
     this.banBias = options.banBias ?? -100;
-
-    // Normalize GGUF BPE space markers (Ġ = U+0120, ▁ = U+2581) to standard ASCII space
     this.vocab = vocab.map((tok) => this._normalizeToken(tok));
-
-    // Build character-level Trie + Aho-Corasick failure links
     this.nodes = [{ next: new Map(), fail: 0, isTerminal: false }];
     for (const phrase of bannedPhrases) {
       if (phrase && phrase.length > 0) {
@@ -25,8 +10,6 @@ export class SubwordPrefixTrieMasker {
       }
     }
     this._buildFailureLinks();
-
-    // Active automaton state (node index in this.nodes)
     this.currentState = 0;
   }
 
@@ -59,7 +42,6 @@ export class SubwordPrefixTrieMasker {
       this.nodes[nextState].fail = 0;
       queue.push(nextState);
     }
-
     while (queue.length > 0) {
       const curr = queue.shift();
       for (const [ch, target] of this.nodes[curr].next) {
@@ -77,10 +59,6 @@ export class SubwordPrefixTrieMasker {
     }
   }
 
-  /**
-   * Simulates feeding a single token string from a given automaton state.
-   * Returns { nextState, matchedTerminal }.
-   */
   _stepTokenFromState(startState, tokenStr) {
     let state = startState;
     for (let i = 0; i < tokenStr.length; i++) {
@@ -96,11 +74,6 @@ export class SubwordPrefixTrieMasker {
     return { nextState: state, matchedTerminal: false };
   }
 
-  /**
-   * Advances internal automaton state after a token ID is sampled.
-   * @param {number} tokenId
-   * @returns {boolean} True if a terminal banned sequence was hit
-   */
   advance(tokenId) {
     const tok = this.vocab[tokenId] ?? "";
     const { nextState, matchedTerminal } = this._stepTokenFromState(this.currentState, tok);
@@ -108,11 +81,6 @@ export class SubwordPrefixTrieMasker {
     return matchedTerminal;
   }
 
-  /**
-   * Computes the pre-softmax logit_bias map for the current state.
-   * Blocks any token ID whose characters would complete a banned phrase.
-   * @returns {Record<number, number>}
-   */
   computeLogitBias() {
     const bias = {};
     for (let id = 0; id < this.vocab.length; id++) {
@@ -126,9 +94,6 @@ export class SubwordPrefixTrieMasker {
     return bias;
   }
 
-  /**
-   * Resets the automaton state for a new generation turn.
-   */
   reset() {
     this.currentState = 0;
   }

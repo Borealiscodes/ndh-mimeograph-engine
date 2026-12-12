@@ -1,12 +1,6 @@
-// src/llm_bridge.js
 import { assertLocalLoopbackUrl } from './server.js';
 import { compileSteeringPayload, createModeTrieMasker } from './logit_steerer.js';
 
-/**
- * Dispatches a strictly loopback-locked inference request to Ollama or llama.cpp.
- * Supports both single-shot generation and stateful token-by-token prefix-trie masking.
- * Never mutates Ledger 1 state.
- */
 export async function queryLocalSteeredModel({
   endpoint = `http://${[127, 0, 0, 1].join('.')}:11434/api/generate`,
   model = 'qwen2.5:0.5b',
@@ -36,7 +30,6 @@ export async function queryLocalSteeredModel({
   const basePrompt = `${initialSteering.guardDirective}\n\nINPUT RECORD:\n${prompt}\n\nRESPONSE:`;
   const isOllama = safeUrl.includes(':11434');
 
-  // Active Token-by-Token Prefix-Trie Stepped Decoding (llama.cpp /completion)
   if (!isOllama && streamStepMasking && trieMasker) {
     let generatedText = '';
     const emittedTokenIds = [];
@@ -103,7 +96,6 @@ export async function queryLocalSteeredModel({
     };
   }
 
-  // Standard Single-Shot Loopback Request (Ollama or single-call llama.cpp)
   const requestBody = isOllama
     ? {
         model,
@@ -115,7 +107,6 @@ export async function queryLocalSteeredModel({
         }
       }
     : {
-        // llama.cpp /completion schema supporting exact logit_bias map
         prompt: basePrompt,
         temperature: initialSteering.temperature,
         top_p: initialSteering.top_p,
@@ -137,7 +128,6 @@ export async function queryLocalSteeredModel({
   const data = await response.json();
   const rawText = isOllama ? (data.response ?? '') : (data.content ?? '');
 
-  // Audit multi-token banned sequences (defense-in-depth sequence-level guard)
   const bannedFound = (basis.bannedSequencesText ?? []).filter((seq) =>
     new RegExp(`\\b${seq}\\b`, 'i').test(rawText)
   );
